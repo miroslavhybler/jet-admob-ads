@@ -111,6 +111,20 @@ AdMobNative(
 )
 ```
 
+### Custom native ad layouts
+
+Use `AdMobNativeLayout` with a hoisted `AdMobNativeAdState` to arrange ad assets in Compose.
+The [native ads example](example-app/src/main/kotlin/com/jet/admob/example/screens/NativeAdsScreen.kt)
+shows a complete layout alongside the built-in formats.
+
+Include one `AdAttribution()` and provide `Headline`, `Icon`, `CallToAction`, and `Media` slots.
+Text and icon slots skip missing assets. Video ads require a media area of at least 120 × 120 dp.
+Leave room for the AdChoices overlay in the top-right corner by default.
+
+Use `NativeAdActionButton` for a styled call to action. Keep click handlers off the ad and its
+children so the [Next-Gen SDK](https://developers.google.com/admob/android/next-gen/native/advanced)
+can handle interactions.
+
 ### Ads in Lazy Lists
 
 When placing ads inside `LazyColumn` or `LazyRow`, hoist the ad state outside the lazy item.
