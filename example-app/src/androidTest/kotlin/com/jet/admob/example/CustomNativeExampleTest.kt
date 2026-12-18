@@ -1,0 +1,110 @@
+package com.jet.admob.example
+
+import android.content.ClipboardManager
+import androidx.annotation.StringRes
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.espresso.Espresso
+import com.jet.admob.R as NativeR
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+/** These journeys should also pass in airplane mode without any ad response. */
+class CustomNativeExampleTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun previewReflowsForDifferentRecipesAndMissingAssets() {
+        openExample()
+        label(NativeR.string.jet_admob_sample_headline).performScrollTo().assertIsDisplayed()
+        label(NativeR.string.jet_admob_sample_body).assertExists()
+        label(NativeR.string.jet_admob_sample_action).assertHasNoClickAction()
+
+        select(R.string.native_layout, R.string.native_compact)
+        label(NativeR.string.jet_admob_sample_body).assertDoesNotExist()
+        label(R.string.native_show_slots).performScrollTo().performClick()
+        label(NativeR.string.jet_admob_slot_headline).performScrollTo().assertIsDisplayed()
+        label(NativeR.string.jet_admob_slot_icon).assertExists()
+        label(NativeR.string.jet_admob_slot_media).assertExists()
+        label(NativeR.string.jet_admob_slot_action).assertHasNoClickAction()
+
+        select(R.string.native_layout, R.string.native_editorial)
+        label(NativeR.string.jet_admob_slot_body).assertExists()
+        select(R.string.native_source, R.string.native_minimal)
+        label(NativeR.string.jet_admob_slot_body).assertDoesNotExist()
+        label(NativeR.string.jet_admob_slot_icon).assertDoesNotExist()
+        label(NativeR.string.jet_admob_slot_advertiser).assertDoesNotExist()
+        label(NativeR.string.jet_admob_slot_action).performScrollTo().assertIsDisplayed()
+
+        label(R.string.native_test).performScrollTo().performClick()
+        label(R.string.native_load).assertExists()
+        label(R.string.native_preview).performScrollTo().performClick()
+        label(R.string.native_show_slots).assertIsOn()
+        label(R.string.native_minimal).assertExists()
+        label(NativeR.string.jet_admob_slot_headline).assertExists()
+        description(R.string.native_back).performClick()
+        label(R.string.native_presets).assertIsDisplayed()
+    }
+
+    @Test
+    fun copyIncludesTheEntireSelectedKotlinFileAndBackKeepsTheLayout() {
+        openExample()
+        select(R.string.native_layout, R.string.native_editorial)
+        val file = "EditorialNativeAd.kt"
+        val expected = compose.activity.assets.open(file).bufferedReader().use { it.readText() }
+        val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
+        label(R.string.native_code).performClick()
+        compose.onNodeWithText(file).assertIsDisplayed()
+        val copy = hasText(compose.activity.getString(R.string.native_copy)) and isEnabled()
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodes(copy).fetchSemanticsNodes().size == 1
+        }
+        compose.onNodeWithText("fun EditorialNativeAd(", substring = true).assertExists()
+        val imports = compose.onNodeWithText("import com.jet.admob.AdMobNativeLayout", substring = true)
+        imports.assertDoesNotExist()
+        label(R.string.native_show_imports).performClick()
+        imports.assertExists()
+        label(R.string.native_hide_imports).performClick()
+        imports.assertDoesNotExist()
+        compose.onNode(copy).performClick()
+        label(R.string.native_copied).assertIsDisplayed()
+        assertEquals(expected, clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+
+        Espresso.pressBack()
+        compose.onNodeWithText(file).assertDoesNotExist()
+        label(R.string.native_editorial).assertIsDisplayed()
+        label(NativeR.string.jet_admob_sample_headline).performScrollTo().assertIsDisplayed()
+        Espresso.pressBack()
+        label(R.string.native_presets).assertIsDisplayed()
+    }
+
+    private fun openExample() {
+        val title = compose.activity.getString(R.string.custom_native_title)
+        compose.waitUntil(timeoutMillis = 60_000) {
+            compose.onAllNodes(hasText(title)).fetchSemanticsNodes().size == 1
+        }
+        compose.onNodeWithText(title).performClick()
+        label(R.string.native_preview).assertIsDisplayed()
+    }
+
+    private fun select(@StringRes picker: Int, @StringRes option: Int) {
+        description(picker).performScrollTo().performClick()
+        label(option).performClick()
+        label(option).assertExists()
+    }
+
+    private fun label(@StringRes id: Int) = compose.onNodeWithText(compose.activity.getString(id))
+
+    private fun description(@StringRes id: Int) =
+        compose.onNodeWithContentDescription(compose.activity.getString(id))
+}

@@ -1,17 +1,32 @@
 package com.jet.admob.example.screens
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.jet.admob.example.JetAdMobAdsTheme
 import com.jet.admob.example.LazyColumnScreen
+import com.jet.admob.example.R
 import com.jet.admob.example.Route
 
 
@@ -23,9 +38,37 @@ import com.jet.admob.example.Route
 fun HomeScreen(
     onNavigate: (Route) -> Unit,
 ) {
+    val presets = stringResource(R.string.native_presets)
     LazyColumnScreen(
-        title = "Home"
+        title = stringResource(R.string.ad_examples),
     ) {
+        item {
+            Card(
+                onClick = { onNavigate(Route.CustomNativeAd) },
+                modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(
+                        painter = painterResource(com.jet.admob.R.drawable.jet_admob_sample_trail),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(64.dp).clip(MaterialTheme.shapes.medium),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.custom_native_title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.custom_native_summary), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+        buttonItem(text = presets, onClick = { onNavigate(Route.NativeAds) })
+
         buttonItem(
             text = "Fixed size Banners",
             onClick = {
@@ -44,13 +87,6 @@ fun HomeScreen(
             text = "Interstitial Ad",
             onClick = {
                 onNavigate(Route.InterstitialAd)
-            },
-        )
-
-        buttonItem(
-            text = "Native Ads",
-            onClick = {
-                onNavigate(Route.NativeAds)
             },
         )
 
@@ -83,14 +119,14 @@ private fun LazyListScope.buttonItem(
     text: String,
 ) {
     item {
-        Button(
+        FilledTonalButton(
             modifier = Modifier
                 .padding(horizontal = 20.dp)
                 .fillMaxWidth()
-                .height(height = 64.dp),
+                .heightIn(min = 64.dp),
             onClick = onClick,
         ) {
-            Text(text = text)
+            Text(text = text, textAlign = TextAlign.Center)
         }
     }
 }

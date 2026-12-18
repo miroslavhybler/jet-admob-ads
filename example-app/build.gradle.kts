@@ -34,6 +34,11 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Display and copy the very same Kotlin files that the example compiles.
+    sourceSets.named("main") {
+        assets.srcDir("src/main/kotlin/com/jet/admob/example/recipes")
+    }
 }
 
 dependencies {
@@ -59,4 +64,10 @@ dependencies {
     implementation( libs.navigation3.adaptive)
     implementation(libs.navigation3.ui)
     implementation(libs.navigation3.runtime)
+
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    debugImplementation(libs.androidx.compose.ui.tooling)
 }

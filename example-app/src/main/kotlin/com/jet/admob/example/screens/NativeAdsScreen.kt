@@ -2,203 +2,91 @@
 
 package com.jet.admob.example.screens
 
-import android.widget.ImageView
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.jet.admob.AdMobAdsUtil
 import com.jet.admob.AdMobNative
 import com.jet.admob.AdMobNativeAdState
-import com.jet.admob.AdMobNativeLayout
-import com.jet.admob.NativeAdActionButton
+import com.jet.admob.AdStatus
 import com.jet.admob.NativeAdFormat
 import com.jet.admob.annotations.JetAdMobAlpha
 import com.jet.admob.example.JetAdMobAdsTheme
 import com.jet.admob.example.LazyColumnScreen
+import com.jet.admob.example.R
 import com.jet.admob.rememberAdMobNativeAdState
 
-
-/**
- * Examples of Native ads
- * @author Miroslav Hýbler <br>
- * created on 08.01.2026
- */
 @Composable
 fun NativeAdsScreen() {
-    val smallNativeAdState = rememberAdMobNativeAdState(
-        adUnitId = AdMobAdsUtil.TestIds.NATIVE,
-    )
-    val mediumNativeAdState = rememberAdMobNativeAdState(
-        adUnitId = AdMobAdsUtil.TestIds.NATIVE,
-    )
-    val customNativeAdState = rememberAdMobNativeAdState(
-        adUnitId = AdMobAdsUtil.TestIds.NATIVE,
-    )
-
-    LazyColumnScreen(
-        title = "Native ads"
-    ) {
-
-        item {
-            AdMobNative(
-                state = smallNativeAdState,
-                adFormat = NativeAdFormat.Small,
-            )
-        }
-
-        item {
-            AdMobNative(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                state = mediumNativeAdState,
-                adFormat = NativeAdFormat.Medium,
-            )
-        }
-
-        item {
-            CustomNativeAd(state = customNativeAdState)
-        }
+    val small = rememberAdMobNativeAdState(adUnitId = AdMobAdsUtil.TestIds.NATIVE)
+    val medium = rememberAdMobNativeAdState(adUnitId = AdMobAdsUtil.TestIds.NATIVE)
+    LazyColumnScreen(title = stringResource(R.string.native_presets)) {
+        item { Preset(R.string.native_small, small, NativeAdFormat.Small) }
+        item { Preset(R.string.native_medium, medium, NativeAdFormat.Medium) }
     }
 }
 
+@Composable
+private fun Preset(@StringRes title: Int, state: AdMobNativeAdState, format: NativeAdFormat) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
+        NativeRequestFeedback(state)
+        AdMobNative(state = state, adFormat = format)
+    }
+}
 
 @Composable
-private fun CustomNativeAd(
-    state: AdMobNativeAdState,
-) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(space = 8.dp),
+internal fun NativeRequestFeedback(state: AdMobNativeAdState) {
+    val status = state.adStatus
+    if (status == AdStatus.Loaded) return
+    val message = when {
+        status == AdStatus.Loading -> R.string.native_loading
+        else -> when (state.adError?.code) {
+            LoadAdError.ErrorCode.NO_FILL -> R.string.native_no_fill
+            LoadAdError.ErrorCode.NETWORK_ERROR -> R.string.native_offline
+            LoadAdError.ErrorCode.TIMEOUT -> R.string.native_timeout
+            else -> R.string.native_load_error
+        }
+    }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            text = "Custom Compose layout",
-            style = MaterialTheme.typography.titleMedium,
+            text = stringResource(message),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodyMedium,
         )
-
-        AdMobNativeLayout(
-            state = state,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-        ) {
-            Column(
-                modifier = Modifier
-                    .clip(shape = RoundedCornerShape(size = 24.dp))
-                    .background(color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(all = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(space = 12.dp),
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(space = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        modifier = Modifier
-                            .size(size = 52.dp)
-                            .clip(shape = RoundedCornerShape(size = 12.dp)),
-                    ) { drawable ->
-                        val bitmap = remember(drawable) {
-                            drawable.toBitmap().asImageBitmap()
-                        }
-                        Image(
-                            bitmap = bitmap,
-                            contentDescription = "Advertiser icon",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                    }
-
-                    Column(
-                        modifier = Modifier.weight(weight = 1f),
-                        verticalArrangement = Arrangement.spacedBy(space = 4.dp),
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            AdAttribution(
-                                shape = RoundedCornerShape(size = 4.dp),
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                            )
-                            Advertiser { advertiser ->
-                                Text(
-                                    text = advertiser,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-
-                        Headline { headline ->
-                            Text(
-                                text = headline,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                }
-
-                Media(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(ratio = 16f / 9f)
-                        .clip(shape = RoundedCornerShape(size = 16.dp)),
-                    scaleType = ImageView.ScaleType.CENTER_CROP,
-                )
-
-                Body { body ->
-                    Text(
-                        text = body,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                CallToAction(modifier = Modifier.fillMaxWidth()) { label ->
-                    NativeAdActionButton(
-                        text = label,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(size = 12.dp),
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        contentPadding = PaddingValues(
-                            horizontal = 16.dp,
-                            vertical = 12.dp,
-                        ),
-                    )
-                }
-            }
+        if (status == AdStatus.Failed) {
+            TextButton(onClick = { state.loadAd() }) { Text(stringResource(R.string.native_retry)) }
         }
     }
+    if (status == AdStatus.Loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 }
 
-
-@Composable
 @PreviewLightDark
+@Composable
 private fun NativeAdsPreview() {
-    JetAdMobAdsTheme() {
-        NativeAdsScreen()
-    }
+    JetAdMobAdsTheme { NativeAdsScreen() }
 }

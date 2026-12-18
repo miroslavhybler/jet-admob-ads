@@ -8,6 +8,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.jet.admob.example.screens.AdsInContentExampleScreen
 import com.jet.admob.example.screens.AdaptiveBannersScreen
 import com.jet.admob.example.screens.BannersScreen
+import com.jet.admob.example.screens.CustomNativeAdScreen
 import com.jet.admob.example.screens.HomeScreen
 import com.jet.admob.example.screens.InterstitialAdScreen
 import com.jet.admob.example.screens.NativeAdFullScreenScreen
@@ -47,6 +48,13 @@ fun MainNavDisplay() {
                     InterstitialAdScreen()
                 }
 
+                entry<Route.CustomNativeAd> {
+                    CustomNativeAdScreen(
+                        onBack = {
+                            if (backStack.lastOrNull() == Route.CustomNativeAd) backStack.removeLastOrNull()
+                        },
+                    )
+                }
                 entry<Route.NativeAds> {
                     NativeAdsScreen()
                 }
@@ -82,6 +90,9 @@ sealed class Route : NavKey {
 
     @Serializable
     object NativeAds : Route()
+
+    @Serializable
+    object CustomNativeAd : Route()
 
     @Serializable
     object NativeAdFullScreen : Route()
