@@ -662,6 +662,12 @@ private class NativeAdAssetRegistry(
 
     private fun view(asset: NativeAdAsset): View? = assetViews[asset]?.singleOrNull()
 
+    private fun requiredAssetError(asset: NativeAdAsset): String? {
+        val view = view(asset) ?: return "Missing ${asset.name}"
+        if (view.width <= 0 || view.height <= 0) return "${asset.name} has no visible area"
+        return null
+    }
+
     private fun layoutError(): String? {
         val attribution = attributions.singleOrNull()
             ?: return "Expected exactly one AdAttribution, found ${attributions.size}"
@@ -672,9 +678,9 @@ private class NativeAdAssetRegistry(
         for ((asset, views) in assetViews) {
             if (views.size > 1) return "Only one ${asset.name} may be registered"
         }
-        if (nativeAd.headline != null && view(NativeAdAsset.Headline) == null) return "Missing Headline"
-        if (nativeAd.callToAction != null && view(NativeAdAsset.CallToAction) == null) return "Missing CallToAction"
-        if (nativeAd.icon?.drawable != null && view(NativeAdAsset.Icon) == null) return "Missing Icon"
+        if (nativeAd.headline != null) requiredAssetError(NativeAdAsset.Headline)?.let { return it }
+        if (nativeAd.callToAction != null) requiredAssetError(NativeAdAsset.CallToAction)?.let { return it }
+        if (nativeAd.icon?.drawable != null) requiredAssetError(NativeAdAsset.Icon)?.let { return it }
         if (nativeAd.mediaContent.hasVideoContent) {
             val media = view(NativeAdAsset.Media) ?: return "Missing Media for a video ad"
             if (media.isSmallerThan(MEDIA_MIN_DP)) return "Video Media must be at least 120 x 120 dp"

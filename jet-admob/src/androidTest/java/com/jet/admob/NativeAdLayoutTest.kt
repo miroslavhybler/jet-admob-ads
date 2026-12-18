@@ -184,6 +184,39 @@ class NativeAdLayoutTest {
         }
     }
 
+    @Test
+    fun collapsedCallToActionCannotBindUntilItHasRoom() {
+        val media = stub<MediaContent> { false }
+        val ad = stub<NativeAd> { method ->
+            when (method) {
+                "getHeadline" -> "Example"
+                "getCallToAction" -> "Install"
+                "getMediaContent" -> media
+                else -> null
+            }
+        }
+        val errors = mutableListOf<String>()
+        var collapsed by mutableStateOf(true)
+        compose.setContent {
+            NativeAdLayout(ad, Modifier, onLayoutError = { errors.add(it) }) {
+                Column {
+                    AdAttribution()
+                    Headline()
+                    CallToAction(if (collapsed) Modifier.size(0.dp) else Modifier)
+                }
+            }
+        }
+        compose.runOnIdle {
+            assertTrue(errors.single().contains("CallToAction"))
+            assertNull(root().callToActionView)
+            collapsed = false
+        }
+        compose.runOnIdle {
+            assertNotNull(root().callToActionView)
+            assertEquals(View.VISIBLE, root().visibility)
+        }
+    }
+
     private fun root(): NativeAdView =
         compose.activity.window.decorView.allViews.filterIsInstance<NativeAdView>().single()
 
