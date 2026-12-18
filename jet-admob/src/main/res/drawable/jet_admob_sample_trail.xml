@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="480dp"
+    android:height="270dp"
+    android:viewportWidth="480"
+    android:viewportHeight="270">
+    <!-- Dawn above a snow-capped range. -->
+    <path android:pathData="M0,0H480V270H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="164"
+                android:startColor="#7CBFD4"
+                android:centerColor="#FFE7BF"
+                android:endColor="#FFC793" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFF3C8"
+        android:pathData="M309,78a38,38 0,1 0,76 0a38,38 0,1 0,-76 0" />
+    <path
+        android:fillColor="#A6FFF8E4"
+        android:pathData="M0,42Q25,40 35,43Q60,43 69,47H0ZM402,37Q420,33 448,33Q464,28 480,29V37ZM230,68Q253,65 270,65Q294,59 321,65L347,68Z" />
+    <path
+        android:fillColor="#709EAC"
+        android:pathData="M0,94L26,103L90,62L144,99L186,58L210,77L224,67L285,113L319,93L349,114L382,80L441,114L480,72V225H0Z" />
+    <path
+        android:fillColor="#F5F0DE"
+        android:pathData="M145,98L186,58L210,77L224,67L264,97L230,85L222,95L192,73L183,90L180,78ZM352,112L382,80L405,93L385,89L376,101L374,94Z" />
+    <path
+        android:fillColor="#396F81"
+        android:pathData="M0,111L51,86L80,102L124,42L148,63L182,112L228,139L266,126L313,152L400,102L438,77L480,99V241H0Z" />
+    <path
+        android:fillColor="#F9F6ED"
+        android:pathData="M124,42L75,108L105,90L117,96L131,78L142,89L158,78L147,62ZM232,138L266,126L283,136L268,132L257,137L256,133Z" />
+    <path
+        android:fillColor="#A4CBD5"
+        android:pathData="M124,42L148,63L182,112L149,95L144,106L129,81ZM49,140L105,90L87,125Z" />
+    <path
+        android:fillColor="#2C5D6A"
+        android:pathData="M0,118Q41,105 150,158T325,156L428,124L480,90V270H0ZM96,158L140,104L155,135L162,130L185,161Z" />
+    <!-- Glacial lake and meadow. -->
+    <path
+        android:fillColor="#91CFC7"
+        android:pathData="M141,168Q236,161 442,166L370,207L141,213Z" />
+    <path
+        android:fillColor="#EFF1C7"
+        android:pathData="M231,169H358L292,172L315,174H250L286,171ZM184,178H242L228,180H192ZM313,180H361L328,183Z" />
+    <path android:pathData="M0,147Q124,156 234,197Q343,159 480,144V270H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="153"
+                android:endX="0"
+                android:endY="270"
+                android:startColor="#A8C67B"
+                android:endColor="#2D7260" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#347F68"
+        android:pathData="M0,144Q91,154 197,192Q56,167 0,163ZM480,158Q389,162 308,199Q424,171 480,180Z" />
+    <path
+        android:fillColor="#F8D395"
+        android:pathData="M302,177Q210,198 272,209Q343,223 217,270H141Q301,217 249,213Q188,201 302,177Z" />
+    <path
+        android:fillColor="#194B46"
+        android:pathData="M63,93L53,122L58,120L47,139L52,137L40,159L53,154L39,179L60,175V190H66V175L85,181L73,157L82,162L72,138L78,142L68,120L73,123ZM109,126L98,151L105,148L91,168L97,167L88,185L107,181V191H111V181L131,185L119,165L124,167L115,147L120,151ZM414,71L398,115L405,113L383,148L398,144L369,184L409,176V196H417V176L448,185L434,153L445,157L423,116L431,121ZM365,115L352,147L356,146L338,175L361,169V183H367V170L386,175L372,145L378,146Z" />
+    <path
+        android:fillColor="#0E393C"
+        android:pathData="M0,98L18,46L36,99L27,94L49,136L36,131L66,184L32,173L49,210Q98,226 123,270H0ZM480,72L464,23L442,85L454,81L427,124L440,120L413,174L431,168L390,211L431,205Q355,224 308,270H480Z" />
+    <path
+        android:fillColor="#E5C278"
+        android:pathData="M124,226l-3,-7l6,3ZM135,222l-2,-7l5,4ZM91,208l-4,-6l8,1ZM323,232l-4,-7l8,3ZM338,224l-2,-6l6,3ZM306,246l-3,-7l8,3Z" />
+</vector>

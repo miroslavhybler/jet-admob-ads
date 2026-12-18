@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="jet_admob_attribution">Ad</string>
+
+    <!-- Fictional assets rendered only in native ad previews. -->
+    <string name="jet_admob_sample_headline">Find new trails near you</string>
+    <string name="jet_admob_sample_body">Explore trails, download maps and plan your next trip offline.</string>
+    <string name="jet_admob_sample_action">Install</string>
+    <string name="jet_admob_sample_advertiser">Trail Notes</string>
+    <string name="jet_admob_sample_long_headline">Discover scenic routes for your next weekend in the mountains</string>
+    <string name="jet_admob_sample_long_body">Plan a route with friends, compare elevation profiles and save detailed maps for offline use. Keep track of your favorite viewpoints along the way.</string>
+    <string name="jet_admob_sample_long_action">Plan your first trip</string>
+    <string name="jet_admob_sample_long_advertiser">Weekend Adventures and Trail Guides</string>
+    <string name="jet_admob_sample_price">Free</string>
+    <string name="jet_admob_sample_store">Google Play</string>
+    <string name="jet_admob_sample_video">Video preview</string>
+    <string name="jet_admob_sample_landscape">A winding trail leading to a mountain lake</string>
+    <string name="jet_admob_sample_choices">Ad choices</string>
+
+    <!-- These identify the Kotlin slot functions in the developer preview. -->
+    <string name="jet_admob_slot_headline" translatable="false">Headline</string>
+    <string name="jet_admob_slot_body" translatable="false">Body</string>
+    <string name="jet_admob_slot_action" translatable="false">CallToAction</string>
+    <string name="jet_admob_slot_advertiser" translatable="false">Advertiser</string>
+    <string name="jet_admob_slot_icon" translatable="false">Icon</string>
+    <string name="jet_admob_slot_media" translatable="false">Media</string>
+    <string name="jet_admob_slot_rating" translatable="false">StarRating</string>
+    <string name="jet_admob_slot_price" translatable="false">Price</string>
+    <string name="jet_admob_slot_store" translatable="false">Store</string>
+    <string name="jet_admob_slot_choices" translatable="false">AdChoices</string>
+    <string name="jet_admob_slot_attribution" translatable="false">AdAttribution</string>
+</resources>

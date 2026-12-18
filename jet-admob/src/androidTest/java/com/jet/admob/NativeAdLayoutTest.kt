@@ -2,10 +2,12 @@
 
 package com.jet.admob
 
+import android.view.View
 import android.widget.ImageView
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,9 +27,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.lang.reflect.Proxy
+import kotlin.math.roundToInt
 
 class NativeAdLayoutTest {
     @get:Rule
@@ -93,6 +97,104 @@ class NativeAdLayoutTest {
         compose.runOnIdle {
             assertFalse(root.isAttachedToWindow)
             assertFalse(destroyed)
+        }
+    }
+
+    @Test
+    fun invalidSlotsAreReportedWithoutBindingAndRecoverWhenCorrected() {
+        val ad = videoAd()
+        val errors = mutableListOf<String>()
+        var includeMedia by mutableStateOf(false)
+        var duplicate by mutableStateOf(false)
+        var label by mutableStateOf("Ad")
+        compose.setContent {
+            NativeAdLayout(ad, Modifier, onLayoutError = { errors.add(it) }) {
+                Column {
+                    AdAttribution(text = label)
+                    Headline()
+                    if (duplicate) Headline()
+                    if (includeMedia) Media(Modifier.size(132.dp))
+                }
+            }
+        }
+
+        fun assertRejected(problem: String) = compose.runOnIdle {
+            assertTrue(errors.toString(), errors.lastOrNull()?.contains(problem) == true)
+            assertEquals(View.INVISIBLE, root().visibility)
+            assertNull(root().headlineView)
+        }
+
+        assertRejected("Media")
+        compose.runOnIdle {
+            includeMedia = true
+            duplicate = true
+        }
+        assertRejected("Headline")
+        compose.runOnIdle {
+            duplicate = false
+            label = " "
+        }
+        assertRejected("blank")
+        compose.runOnIdle { label = "Ad" }
+        compose.runOnIdle {
+            assertEquals(3, errors.size)
+            assertEquals(View.VISIBLE, root().visibility)
+            assertNotNull(root().headlineView)
+            val media = checkNotNull(root().mediaView)
+            assertEquals((132 * media.resources.displayMetrics.density).roundToInt(), media.height)
+            assertEquals(media.width, media.height)
+        }
+    }
+
+    @Test
+    fun defaultMediaFitsNarrowCardsAndRevalidatesWhenConstraintsChange() {
+        val ad = videoAd()
+        val errors = mutableListOf<String>()
+        var width by mutableStateOf(208.dp)
+        compose.setContent {
+            NativeAdLayout(ad, Modifier.width(width), onLayoutError = { errors.add(it) }) {
+                Column {
+                    AdAttribution()
+                    Headline()
+                    Media()
+                }
+            }
+        }
+
+        val initial = compose.runOnIdle {
+            val view = root()
+            val media = checkNotNull(view.mediaView)
+            val density = media.resources.displayMetrics.density
+            assertEquals((208 * density).roundToInt(), media.width)
+            assertEquals((120 * density).roundToInt(), media.height)
+            assertEquals(ImageView.ScaleType.CENTER_INSIDE, media.imageScaleType)
+            width = 110.dp
+            view
+        }
+        compose.runOnIdle {
+            assertTrue(errors.toString(), errors.single().contains("120"))
+            assertFalse(initial.isAttachedToWindow)
+            assertNull(root().mediaView)
+            assertEquals(View.INVISIBLE, root().visibility)
+            width = 180.dp
+        }
+        compose.runOnIdle {
+            assertEquals(View.VISIBLE, root().visibility)
+            assertNotNull(root().mediaView)
+        }
+    }
+
+    private fun root(): NativeAdView =
+        compose.activity.window.decorView.allViews.filterIsInstance<NativeAdView>().single()
+
+    private fun videoAd(): NativeAd {
+        val media = stub<MediaContent> { it == "getHasVideoContent" }
+        return stub<NativeAd> { method ->
+            when (method) {
+                "getHeadline" -> "Example headline"
+                "getMediaContent" -> media
+                else -> null
+            }
         }
     }
 
