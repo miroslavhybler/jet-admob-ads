@@ -109,6 +109,9 @@ class AdMobNativeAdState internal constructor(
     val adUnitId: String,
     private var loadAdRequest: () -> NativeAdRequest,
     private var adListener: AdMobAdListener?,
+    private val load: (NativeAdRequest, NativeAdLoaderCallback) -> Unit = { request, callback ->
+        NativeAdLoader.load(request, callback)
+    },
 ) {
 
     internal var nativeAd: NativeAd? by mutableStateOf(value = null)
@@ -120,6 +123,18 @@ class AdMobNativeAdState internal constructor(
 
     internal val isLoadedForInspection: Boolean
         get() = context == null
+
+    /** Observable in Compose. A failed request stays failed until [loadAd] is called again. */
+    var adError: LoadAdError? by mutableStateOf(null)
+        private set
+
+    /** Load state of the current ad. Studio previews can render immediately without a request. */
+    val adStatus: AdStatus
+        get() = when {
+            isLoadedForInspection || nativeAd != null -> AdStatus.Loaded
+            adError != null -> AdStatus.Failed
+            else -> AdStatus.Loading
+        }
 
     /**
      * Loads the native ad if it is not already loaded or loading.
@@ -141,7 +156,8 @@ class AdMobNativeAdState internal constructor(
             }
 
             isLoading = true
-            NativeAdLoader.load(
+            adError = null
+            load(
                 loadAdRequest(),
                 object : NativeAdLoaderCallback {
                     override fun onNativeAdLoaded(nativeAd: NativeAd) {
@@ -167,6 +183,7 @@ class AdMobNativeAdState internal constructor(
                         runOnMainThread {
                             if (isDestroyed) return@runOnMainThread
                             isLoading = false
+                            this@AdMobNativeAdState.adError = adError
                             Log.e(
                                 "NATIVE_AD",
                                 "Failed to load native ad: ${adError.message}",
@@ -203,6 +220,7 @@ class AdMobNativeAdState internal constructor(
             if (isDestroyed) return@runOnMainThread
             isDestroyed = true
             isLoading = false
+            adError = null
             destroyCachedViews()
             nativeAd?.destroy()
             nativeAd = null
