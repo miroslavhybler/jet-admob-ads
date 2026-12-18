@@ -57,6 +57,20 @@ class CustomNativeExampleTest {
     }
 
     @Test
+    fun layoutAndSampleSurviveRecreationWithoutRequestingAnAd() {
+        openExample()
+        select(R.string.native_layout, R.string.native_compact)
+        select(R.string.native_source, R.string.native_long)
+        compose.activityRule.scenario.recreate()
+        label(R.string.native_compact).assertExists()
+        label(R.string.native_long).assertExists()
+        label(NativeR.string.jet_admob_sample_long_headline).performScrollTo().assertIsDisplayed()
+        label(R.string.native_test).performScrollTo().performClick()
+        label(R.string.native_load).performScrollTo().assertIsDisplayed()
+        label(R.string.native_preview_only).assertExists()
+    }
+
+    @Test
     fun copyIncludesTheEntireSelectedKotlinFileAndBackKeepsTheLayout() {
         openExample()
         select(R.string.native_layout, R.string.native_editorial)

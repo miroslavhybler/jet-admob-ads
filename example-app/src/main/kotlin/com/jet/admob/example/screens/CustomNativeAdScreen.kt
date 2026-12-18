@@ -59,6 +59,7 @@ import com.jet.admob.NativeAdSample
 import com.jet.admob.annotations.JetAdMobAlpha
 import com.jet.admob.example.JetAdMobAdsTheme
 import com.jet.admob.example.R
+import com.jet.admob.example.WithMobileAds
 import com.jet.admob.example.recipes.CompactNativeContent
 import com.jet.admob.example.recipes.EditorialNativeContent
 import com.jet.admob.example.recipes.MediaFirstNativeContent
@@ -248,6 +249,18 @@ private fun TestAd(recipe: NativeRecipe, sample: NativeAdSample) {
         return
     }
 
+    WithMobileAds(
+        loading = {
+            Text(stringResource(R.string.native_loading))
+            TestAdFallback(recipe, sample)
+        },
+    ) {
+        RequestedTestAd(recipe, sample)
+    }
+}
+
+@Composable
+private fun RequestedTestAd(recipe: NativeRecipe, sample: NativeAdSample) {
     val unit = if (sample == NativeAdSample.Video) AdMobAdsUtil.TestIds.NATIVE_VIDEO else AdMobAdsUtil.TestIds.NATIVE
     val state = rememberAdMobNativeAdState(adUnitId = unit)
     if (state.adStatus != AdStatus.Loaded) {

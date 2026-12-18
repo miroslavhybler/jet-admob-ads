@@ -37,15 +37,15 @@ fun MainNavDisplay() {
                 }
 
                 entry<Route.Banners> {
-                    BannersScreen()
+                    WithMobileAds { BannersScreen() }
                 }
 
                 entry<Route.AdaptiveBanners> {
-                    AdaptiveBannersScreen()
+                    WithMobileAds { AdaptiveBannersScreen() }
                 }
 
                 entry<Route.InterstitialAd> {
-                    InterstitialAdScreen()
+                    WithMobileAds { InterstitialAdScreen() }
                 }
 
                 entry<Route.CustomNativeAd> {
@@ -56,16 +56,16 @@ fun MainNavDisplay() {
                     )
                 }
                 entry<Route.NativeAds> {
-                    NativeAdsScreen()
+                    WithMobileAds { NativeAdsScreen() }
                 }
                 entry<Route.NativeAdFullScreen> {
-                    NativeAdFullScreenScreen()
+                    WithMobileAds { NativeAdFullScreenScreen() }
                 }
                 entry<Route.AdsInContent> {
-                    AdsInContentExampleScreen()
+                    WithMobileAds { AdsInContentExampleScreen() }
                 }
                 entry<Route.Rewarded> {
-                    RewardedScreen()
+                    WithMobileAds { RewardedScreen() }
                 }
             }
         )
