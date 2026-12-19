@@ -84,7 +84,7 @@ publishing {
         create<MavenPublication>("release") {
             groupId = "com.jet"
             artifactId = "admob"
-            version = "2.0.0-alpha02"
+            version = "2.0.0-beta01"
 
             afterEvaluate {
                 from(components["release"])
