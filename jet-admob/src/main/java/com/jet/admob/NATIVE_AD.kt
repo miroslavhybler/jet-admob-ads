@@ -45,10 +45,13 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.common.Ad
 import com.google.android.libraries.ads.mobile.sdk.common.AdChoicesPlacement
 import com.google.android.libraries.ads.mobile.sdk.common.AdValue
 import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.nativead.CustomNativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdEventCallback
@@ -104,7 +107,7 @@ data class NativeAdColors(
  * @since 1.0.0
  */
 @JetAdMobAlpha
-class AdMobNativeAdState internal constructor(
+class AdMobNativeAdState @JvmOverloads internal constructor(
     private val context: Context?,
     val adUnitId: String,
     private var loadAdRequest: () -> NativeAdRequest,
@@ -125,7 +128,7 @@ class AdMobNativeAdState internal constructor(
         get() = context == null
 
     /** Observable in Compose. A failed request stays failed until [loadAd] is called again. */
-    var adError: LoadAdError? by mutableStateOf(null)
+    var adError: LoadAdError? by mutableStateOf(value = null)
         private set
 
     /** Load state of the current ad. Studio previews can render immediately without a request. */
@@ -176,6 +179,26 @@ class AdMobNativeAdState internal constructor(
                                 previousAd?.destroy()
                             }
                             this@AdMobNativeAdState.adListener?.onAdLoaded()
+                        }
+                    }
+
+                    override fun onBannerAdLoaded(bannerAd: BannerAd) =
+                        rejectUnsupportedAd(bannerAd)
+
+                    override fun onCustomNativeAdLoaded(customNativeAd: CustomNativeAd) =
+                        rejectUnsupportedAd(customNativeAd)
+
+                    // A mixed-format request can succeed with an ad this state cannot display.
+                    private fun rejectUnsupportedAd(ad: Ad) {
+                        runOnMainThread {
+                            ad.destroy()
+                            onAdFailedToLoad(
+                                LoadAdError(
+                                    LoadAdError.ErrorCode.INVALID_REQUEST,
+                                    "AdMobNativeAdState requires NativeAd.NativeAdType.NATIVE",
+                                    null,
+                                ),
+                            )
                         }
                     }
 
@@ -292,6 +315,8 @@ class AdMobNativeAdState internal constructor(
  * Creates and remembers an [AdMobNativeAdState].
  *
  * Hoist this above lazy list items if the native ad is displayed inside a `LazyColumn`/`LazyRow`.
+ * Request [NativeAd.NativeAdType.NATIVE] for both preset and custom layouts. A banner or custom
+ * format response is released and reported as a failed request.
  *
  * @param adUnitId The ad unit ID for this native ad.
  * @param loadAdRequest A lambda that returns a [NativeAdRequest].
@@ -540,7 +565,8 @@ private fun AdMobNativeImpl(
                 modifier = adModifier,
                 factory = {
                     state.getNativeAdView(adFormat = adFormat)
-                        ?: LayoutInflater.from(it).inflate(nativeAdLayout(adFormat), null) as NativeAdView
+                        ?: LayoutInflater.from(it)
+                            .inflate(nativeAdLayout(adFormat), null) as NativeAdView
                 },
                 update = { adView ->
                     //Apply content padding to the view so padding/margin will behave as expected for Compose

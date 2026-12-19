@@ -7,7 +7,10 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.common.Ad
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.nativead.CustomNativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
@@ -21,6 +24,37 @@ import java.lang.reflect.Proxy
 
 class NativeAdStateTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun unsupportedResponsesAreReleasedAndAllowRetry() {
+        val requests = mutableListOf<NativeAdLoaderCallback>()
+        val id = AdMobAdsUtil.TestIds.NATIVE
+        val state = AdMobNativeAdState(
+            context = compose.activity,
+            adUnitId = id,
+            loadAdRequest = { NativeAdRequest.Builder(id, listOf(NativeAd.NativeAdType.NATIVE)).build() },
+            adListener = null,
+            load = { _, callback -> requests.add(callback) },
+        )
+        var destructions = 0
+        compose.runOnIdle {
+            state.loadAd()
+            requests.single().onBannerAdLoaded(fakeAd<BannerAd> { destructions++ })
+            assertEquals(1, destructions)
+            assertEquals(AdStatus.Failed, state.adStatus)
+            assertEquals(LoadAdError.ErrorCode.INVALID_REQUEST, state.adError?.code)
+            state.loadAd()
+            assertEquals(2, requests.size)
+            requests.last().onCustomNativeAdLoaded(fakeAd<CustomNativeAd> { destructions++ })
+            assertEquals(2, destructions)
+            assertEquals(AdStatus.Failed, state.adStatus)
+            state.loadAd()
+            state.destroy()
+            requests.last().onBannerAdLoaded(fakeAd<BannerAd> { destructions++ })
+            assertEquals(3, destructions)
+            assertNull(state.adError)
+        }
+    }
 
     @Test
     fun failureRecomposesAndRetryClearsTheErrorWithoutStartingDuplicateRequests() {
@@ -57,17 +91,7 @@ class NativeAdStateTest {
         compose.onNodeWithText("Loading").assertIsDisplayed()
 
         var destructions = 0
-        val ad = Proxy.newProxyInstance(
-            NativeAd::class.java.classLoader,
-            arrayOf(NativeAd::class.java),
-        ) { proxy, method, args ->
-            when (method.name) {
-                "equals" -> proxy === args?.first()
-                "hashCode" -> System.identityHashCode(proxy)
-                "destroy" -> destructions++
-                else -> null
-            }
-        } as NativeAd
+        val ad = fakeAd<NativeAd> { destructions++ }
         compose.runOnIdle { requests.last().onNativeAdLoaded(ad) }
         compose.onNodeWithText("Loaded").assertIsDisplayed()
         compose.runOnIdle {
@@ -78,4 +102,14 @@ class NativeAdStateTest {
             assertEquals(1, destructions)
         }
     }
+
+    private inline fun <reified T : Ad> fakeAd(crossinline onDestroy: () -> Unit): T =
+        Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { proxy, method, args ->
+            when (method.name) {
+                "equals" -> proxy === args?.first()
+                "hashCode" -> System.identityHashCode(proxy)
+                "destroy" -> onDestroy()
+                else -> null
+            }
+        } as T
 }

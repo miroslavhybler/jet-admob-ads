@@ -29,9 +29,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlin {
-        jvmToolchain(jdkVersion = 11)
-    }
     buildFeatures {
         compose = true
     }
@@ -87,7 +84,7 @@ publishing {
         create<MavenPublication>("release") {
             groupId = "com.jet"
             artifactId = "admob"
-            version = "2.0.0-alpha03"
+            version = "2.0.0-alpha02"
 
             afterEvaluate {
                 from(components["release"])

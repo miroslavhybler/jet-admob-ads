@@ -97,7 +97,10 @@ interface NativeAdLayoutScope {
         content: @Composable (String) -> Unit,
     )
 
-    /** Displays and registers the icon when it is available. */
+    /**
+     * Displays and registers the icon when it is available. Keep SDK image downloading enabled
+     * so a supplied icon has a [Drawable] that this slot can display.
+     */
     @Composable
     fun Icon(
         modifier: Modifier = Modifier,
@@ -680,7 +683,12 @@ private class NativeAdAssetRegistry(
         }
         if (nativeAd.headline != null) requiredAssetError(NativeAdAsset.Headline)?.let { return it }
         if (nativeAd.callToAction != null) requiredAssetError(NativeAdAsset.CallToAction)?.let { return it }
-        if (nativeAd.icon?.drawable != null) requiredAssetError(NativeAdAsset.Icon)?.let { return it }
+        nativeAd.icon?.let { icon ->
+            if (icon.drawable == null) {
+                return "Icon has no drawable. Remove disableImageDownloading() from the native ad request."
+            }
+            requiredAssetError(NativeAdAsset.Icon)?.let { return it }
+        }
         if (nativeAd.mediaContent.hasVideoContent) {
             val media = view(NativeAdAsset.Media) ?: return "Missing Media for a video ad"
             if (media.isSmallerThan(MEDIA_MIN_DP)) return "Video Media must be at least 120 x 120 dp"

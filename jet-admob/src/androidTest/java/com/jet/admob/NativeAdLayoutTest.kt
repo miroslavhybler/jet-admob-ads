@@ -2,6 +2,8 @@
 
 package com.jet.admob
 
+import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.view.View
 import android.widget.ImageView
 import androidx.activity.ComponentActivity
@@ -18,6 +20,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.core.view.allViews
+import com.google.android.libraries.ads.mobile.sdk.common.Image
 import com.google.android.libraries.ads.mobile.sdk.nativead.MediaContent
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
@@ -181,6 +184,42 @@ class NativeAdLayoutTest {
         compose.runOnIdle {
             assertEquals(View.VISIBLE, root().visibility)
             assertNotNull(root().mediaView)
+        }
+    }
+
+    @Test
+    fun providedIconRequiresADrawableBeforeBinding() {
+        val media = stub<MediaContent> { false }
+        fun adWithIcon(icon: Image) = stub<NativeAd> { method ->
+            when (method) {
+                "getHeadline" -> "Example"
+                "getIcon" -> icon
+                "getMediaContent" -> media
+                else -> null
+            }
+        }
+        val uri = Uri.parse("https://example.com/icon.png")
+        var ad by mutableStateOf(adWithIcon(Image(null, uri, 1.0)))
+        val errors = mutableListOf<String>()
+        compose.setContent {
+            NativeAdLayout(ad, Modifier, onLayoutError = { errors.add(it) }) {
+                Column {
+                    AdAttribution()
+                    Icon()
+                    Headline()
+                }
+            }
+        }
+        compose.runOnIdle {
+            assertEquals(View.INVISIBLE, root().visibility)
+            assertNull(root().headlineView)
+            assertTrue(errors.single().contains("disableImageDownloading"))
+            ad = adWithIcon(Image(ColorDrawable(android.graphics.Color.RED), uri, 1.0))
+        }
+        compose.runOnIdle {
+            assertEquals(View.VISIBLE, root().visibility)
+            assertNotNull(root().iconView)
+            assertEquals(1, errors.size)
         }
     }
 

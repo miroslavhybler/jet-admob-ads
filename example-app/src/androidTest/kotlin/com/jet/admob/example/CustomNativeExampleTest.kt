@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.espresso.Espresso
 import com.jet.admob.example.screens.NativeRecipe
 import com.jet.admob.R as NativeR
@@ -27,8 +29,7 @@ class CustomNativeExampleTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun upcomingExampleLabelsThePreviewAndTestControls() {
-        label(R.string.custom_native_release).assertIsDisplayed()
+    fun customExampleLabelsThePreviewAndTestControls() {
         openExample()
         label(R.string.native_layout).assertIsDisplayed()
         label(R.string.native_source).assertIsDisplayed()
@@ -72,7 +73,7 @@ class CustomNativeExampleTest {
         label(R.string.native_minimal).assertExists()
         label(NativeR.string.jet_admob_slot_headline).assertExists()
         description(R.string.native_back).performClick()
-        label(R.string.native_presets).assertIsDisplayed()
+        homeItem(R.string.native_presets).assertIsDisplayed()
     }
 
     @Test
@@ -132,16 +133,16 @@ class CustomNativeExampleTest {
         label(R.string.native_editorial).assertIsDisplayed()
         label(NativeR.string.jet_admob_sample_headline).performScrollTo().assertIsDisplayed()
         Espresso.pressBack()
-        label(R.string.native_presets).assertIsDisplayed()
+        homeItem(R.string.native_presets).assertIsDisplayed()
     }
 
     private fun openExample() {
-        val title = compose.activity.getString(R.string.custom_native_title)
-        compose.waitUntil(timeoutMillis = 60_000) {
-            compose.onAllNodes(hasText(title)).fetchSemanticsNodes().size == 1
-        }
-        compose.onNodeWithText(title).performClick()
+        homeItem(R.string.custom_native_title).performClick()
         label(R.string.native_preview).assertIsDisplayed()
+    }
+
+    private fun homeItem(@StringRes id: Int) = label(id).also {
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(compose.activity.getString(id)))
     }
 
     private fun select(@StringRes picker: Int, @StringRes option: Int) {

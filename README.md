@@ -16,17 +16,10 @@ Before using this library, you should have a basic understanding of how to work 
 - [Native Ads](https://developers.google.com/admob/android/next-gen/native)
 
 This checkout uses `minSdk = 24` and requires `compileSdk = 37` or higher.
-Enable Compose in the consuming app and include Compose UI and Material 3. The library treats
-Compose as a compile-only dependency. See the [example dependencies](example-app/build.gradle.kts).
+Enable Compose in the consuming app. The library treats Compose as a compile-only dependency,
+so your app supplies Compose UI and Material 3.
 
 ## Installation
-
-The custom builder and preview APIs are in the source checkout for the upcoming `2.0.0-alpha03`.
-The example uses `implementation(project(":jet-admob"))` so it always runs against that source.
-To use it in another app before the release, include the `jet-admob` module in your Gradle
-project and use the same project dependency.
-
-The `2.0.0-alpha02` tag predates these APIs. The following steps install that earlier version.
 
 1.  Add the JitPack repository to your `settings.gradle.kts` file:
 
@@ -38,11 +31,16 @@ The `2.0.0-alpha02` tag predates these APIs. The following steps install that ea
     }
     ```
 
-2.  Add the dependency to your app's `build.gradle.kts` file:
+2.  Add the library and Compose dependencies to your app's `build.gradle.kts`.
 
     ```kotlin
     dependencies {
         implementation("com.github.miroslavhybler:jet-admob-ads:2.0.0-alpha02")
+        implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+        implementation("androidx.compose.ui:ui")
+        implementation("androidx.compose.material3:material3")
+        implementation("androidx.compose.ui:ui-tooling-preview")
+        debugImplementation("androidx.compose.ui:ui-tooling")
     }
     ```
 
@@ -122,6 +120,10 @@ AdMobNative(
 
 ### Custom native ad layouts
 
+The custom builder and preview APIs are available in this checkout and are absent from
+`2.0.0-alpha02`. To try them, use the local `jet-admob` module with
+`implementation(project(":jet-admob"))` as in the [example app](example-app/build.gradle.kts).
+
 Copy [MediaFirstNativeAd.kt](example-app/src/main/kotlin/com/jet/admob/example/recipes/MediaFirstNativeAd.kt)
 into your app and adjust the package and imports if needed. The layout lives in
 `MediaFirstNativeContent()`. Both the offline preview and the SDK-backed `MediaFirstNativeAd`
@@ -174,6 +176,8 @@ When adapting a recipe, keep these details in mind.
 
 - Use one `AdAttribution()` and include `Headline()`, `Icon()`, `Media()` and `CallToAction()`.
   Text and icon slots skip unavailable assets. Pass a trailing lambda to customize a slot's content.
+- For custom requests, use `NativeAd.NativeAdType.NATIVE` and keep SDK image downloads enabled.
+  The builder needs a drawable to display a supplied icon.
 - The default media area fits the image and keeps at least 120 dp of height when space allows.
   Leave at least 120 × 120 dp for video and keep the SDK's AdChoices corner clear.
 - Use `NativeAdActionButton` to style a call to action. Leave clicks to the
