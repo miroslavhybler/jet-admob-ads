@@ -13,8 +13,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso
+import com.jet.admob.example.screens.NativeRecipe
 import com.jet.admob.R as NativeR
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -22,6 +25,22 @@ import org.junit.Test
 class CustomNativeExampleTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun upcomingExampleLabelsThePreviewAndTestControls() {
+        label(R.string.custom_native_release).assertIsDisplayed()
+        openExample()
+        label(R.string.native_layout).assertIsDisplayed()
+        label(R.string.native_source).assertIsDisplayed()
+        label(R.string.native_show_slots).assertIsDisplayed()
+
+        label(R.string.native_test).performClick()
+        select(R.string.native_test_format, R.string.native_video)
+        label(R.string.native_video_preview).assertExists()
+        label(R.string.native_load).assertIsDisplayed()
+        label(R.string.native_preview).performClick()
+        label(R.string.native_regular).assertIsDisplayed()
+    }
 
     @Test
     fun previewReflowsForDifferentRecipesAndMissingAssets() {
@@ -71,18 +90,28 @@ class CustomNativeExampleTest {
     }
 
     @Test
+    fun recipeAssetsArePackagedAsTextWithoutDuplicateKotlinFiles() {
+        val assets = compose.activity.assets.list("").orEmpty()
+        for (recipe in NativeRecipe.entries) {
+            assertTrue("Missing ${recipe.assetPath}", recipe.assetPath in assets)
+            assertFalse("Duplicate Kotlin source ${recipe.file}", recipe.file in assets)
+        }
+    }
+
+    @Test
     fun copyIncludesTheEntireSelectedKotlinFileAndBackKeepsTheLayout() {
         openExample()
         select(R.string.native_layout, R.string.native_editorial)
         val file = "EditorialNativeAd.kt"
-        val expected = compose.activity.assets.open(file).bufferedReader().use { it.readText() }
-        val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
+        val expected = compose.activity.assets.open(NativeRecipe.Editorial.assetPath)
+            .bufferedReader().use { it.readText() }
         label(R.string.native_code).performClick()
         compose.onNodeWithText(file).assertIsDisplayed()
         val copy = hasText(compose.activity.getString(R.string.native_copy)) and isEnabled()
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.onAllNodes(copy).fetchSemanticsNodes().size == 1
         }
+        compose.onNodeWithText("/**", substring = true).assertExists()
         compose.onNodeWithText("fun EditorialNativeAd(", substring = true).assertExists()
         val imports = compose.onNodeWithText("import com.jet.admob.AdMobNativeLayout", substring = true)
         imports.assertDoesNotExist()
@@ -92,7 +121,11 @@ class CustomNativeExampleTest {
         imports.assertDoesNotExist()
         compose.onNode(copy).performClick()
         label(R.string.native_copied).assertIsDisplayed()
-        assertEquals(expected, clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+        val copiedText = compose.runOnIdle {
+            val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
+            clipboard.primaryClip?.getItemAt(0)?.text?.toString()
+        }
+        assertEquals(expected, copiedText)
 
         Espresso.pressBack()
         compose.onNodeWithText(file).assertDoesNotExist()

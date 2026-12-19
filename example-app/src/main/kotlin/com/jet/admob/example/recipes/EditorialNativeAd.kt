@@ -4,6 +4,7 @@ package com.jet.admob.example.recipes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -12,15 +13,21 @@ import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.jet.admob.AdMobNativeAdState
 import com.jet.admob.AdMobNativeLayout
+import com.jet.admob.AdMobNativeLayoutPreview
 import com.jet.admob.Advertiser
 import com.jet.admob.Body
 import com.jet.admob.Icon
@@ -28,6 +35,10 @@ import com.jet.admob.NativeAdActionButton
 import com.jet.admob.NativeAdLayoutScope
 import com.jet.admob.annotations.JetAdMobAlpha
 
+/**
+ * Shows the ad in [state] with its
+ * headline and body above the media.
+ */
 @Composable
 fun EditorialNativeAd(
     state: AdMobNativeAdState,
@@ -39,6 +50,10 @@ fun EditorialNativeAd(
     ) { EditorialNativeContent() }
 }
 
+/**
+ * Styles the headline and action while
+ * leaving click handling to the SDK.
+ */
 @Composable
 fun NativeAdLayoutScope.EditorialNativeContent() {
     val colors = MaterialTheme.colorScheme
@@ -88,6 +103,20 @@ fun NativeAdLayoutScope.EditorialNativeContent() {
                     containerColor = colors.tertiary,
                     contentColor = colors.onTertiary,
                 )
+            }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun EditorialNativeAdPreview() {
+    MaterialTheme(
+        colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
+    ) {
+        Surface(modifier = Modifier.width(width = 360.dp)) {
+            AdMobNativeLayoutPreview(modifier = Modifier.padding(all = 16.dp)) {
+                EditorialNativeContent()
             }
         }
     }

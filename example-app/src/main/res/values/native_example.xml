@@ -1,7 +1,7 @@
 <resources>
     <string name="ad_examples">Ad examples</string>
     <string name="custom_native_title">Custom native ad</string>
-    <string name="custom_native_summary">Preview three layouts and copy the Kotlin code.</string>
+    <string name="custom_native_summary">Take a look how to create custom UI for native ad.</string>
     <string name="native_presets">Native ad presets</string>
     <string name="native_small">Small</string>
     <string name="native_medium">Medium</string>
@@ -11,7 +11,7 @@
     <string name="native_copy">Copy code</string>
     <string name="native_show_imports">Show imports</string>
     <string name="native_hide_imports">Hide imports</string>
-    <string name="native_copied">Copied</string>
+    <string name="native_copied">Copied with imports</string>
     <string name="native_loading_source">Opening recipe…</string>
     <string name="native_source_unavailable">Could not open this recipe.</string>
     <string name="native_layout">Layout</string>
@@ -19,6 +19,7 @@
     <string name="native_compact">Compact</string>
     <string name="native_editorial">Editorial</string>
     <string name="native_source">Sample</string>
+    <string name="native_test_format">Ad type</string>
     <string name="native_regular">Standard</string>
     <string name="native_minimal">Fewer assets</string>
     <string name="native_long">Long text</string>

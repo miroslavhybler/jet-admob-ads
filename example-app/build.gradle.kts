@@ -34,11 +34,39 @@ android {
     buildFeatures {
         compose = true
     }
+}
 
-    // Display and copy the very same Kotlin files that the example compiles.
-    sourceSets.named("main") {
-        assets.srcDir("src/main/kotlin/com/jet/admob/example/recipes")
+abstract class SyncRecipeAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val recipes: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val files: FileSystemOperations
+
+    @TaskAction
+    fun sync() {
+        files.sync {
+            from(recipes)
+            // Android Studio indexes .kt files in generated asset roots as Kotlin declarations.
+            rename { name -> "$name.txt" }
+            into(outputDirectory)
+        }
     }
+}
+
+androidComponents.onVariants { variant ->
+    // Keep the Kotlin package out of Android Studio's asset roots while bundling the same code.
+    val taskName = variant.computeTaskName("sync", "recipeAssets")
+    val syncRecipes = tasks.register<SyncRecipeAssets>(taskName) {
+        recipes.from(fileTree("src/main/kotlin/com/jet/admob/example/recipes") {
+            include("*NativeAd.kt")
+        })
+    }
+    variant.sources.assets?.addGeneratedSourceDirectory(syncRecipes, SyncRecipeAssets::outputDirectory)
 }
 
 dependencies {

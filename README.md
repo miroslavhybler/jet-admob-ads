@@ -7,26 +7,6 @@ arrange the headline, media, icon and call to action in your own Compose layout.
 > The API is in alpha and can change. Before shipping an ad layout, test it on a device and
 > review [Google’s native ad requirements](https://support.google.com/admob/answer/6329638?hl=en).
 
-## Try the custom native ad example
-
-Run `./gradlew :example-app:installDebug` with an Android device or emulator connected.
-Open **Ad examples → Custom native ad**. Preview works offline and needs no AdMob account.
-
-| Layout | When to use it |
-| --- | --- |
-| [Media first](example-app/src/main/kotlin/com/jet/admob/example/recipes/MediaFirstNativeAd.kt) | A full-width image or video with a headline, description and action below. |
-| [Compact](example-app/src/main/kotlin/com/jet/admob/example/recipes/CompactNativeAd.kt) | A shorter feed card that stacks on narrow screens or with larger text. |
-| [Editorial](example-app/src/main/kotlin/com/jet/admob/example/recipes/EditorialNativeAd.kt) | A prominent headline and body with custom typography and a styled action. |
-
-1. Pick a layout and try **Fewer assets**, **Long text** or **Video**. Video uses a static poster in Preview.
-2. Turn on **Show slot names** to match the visible elements to the Compose functions.
-3. Open **Code → Copy code** for the complete Kotlin file, including its imports.
-4. To check a real SDK response, select **Test ad**, choose **Standard** or **Video**, then **Load test ad**.
-   The example uses [Google’s demo units](https://developers.google.com/admob/android/next-gen/test-ads).
-   If the request fails, the labeled offline sample stays visible and you can retry.
-
-**Native ad presets** opens the separate Small and Medium examples.
-
 ## Prerequisites
 
 Before using this library, you should have a basic understanding of how to work with Google AdMob in Android applications. Please review the official documentation:

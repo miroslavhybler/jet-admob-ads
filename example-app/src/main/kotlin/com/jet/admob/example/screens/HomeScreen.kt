@@ -13,6 +13,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,31 +43,6 @@ fun HomeScreen(
     LazyColumnScreen(
         title = stringResource(R.string.ad_examples),
     ) {
-        item {
-            Card(
-                onClick = { onNavigate(Route.CustomNativeAd) },
-                modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                shape = MaterialTheme.shapes.large,
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Image(
-                        painter = painterResource(com.jet.admob.R.drawable.jet_admob_sample_trail),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(64.dp).clip(MaterialTheme.shapes.medium),
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(R.string.custom_native_title), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.custom_native_summary), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        }
         buttonItem(text = presets, onClick = { onNavigate(Route.NativeAds) })
 
         buttonItem(
@@ -110,6 +86,43 @@ fun HomeScreen(
                 onNavigate(Route.Rewarded)
             },
         )
+
+        item {
+            Card(
+                onClick = { onNavigate(Route.CustomNativeAd) },
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Row(
+                    modifier = Modifier.padding(all = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(space = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(
+                        painter = painterResource(id = com.jet.admob.R.drawable.jet_admob_sample_trail),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(shape = MaterialTheme.shapes.medium),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(space = 4.dp)) {
+                        Text(
+                            text = stringResource(id = R.string.custom_native_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = stringResource(id = R.string.custom_native_summary),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+        }
+
     }
 }
 

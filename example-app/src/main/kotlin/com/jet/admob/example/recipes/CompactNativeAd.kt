@@ -3,6 +3,7 @@
 package com.jet.admob.example.recipes
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,14 +13,20 @@ import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.jet.admob.AdMobNativeAdState
 import com.jet.admob.AdMobNativeLayout
+import com.jet.admob.AdMobNativeLayoutPreview
 import com.jet.admob.Advertiser
 import com.jet.admob.CallToAction
 import com.jet.admob.Headline
@@ -27,7 +34,11 @@ import com.jet.admob.Icon
 import com.jet.admob.NativeAdLayoutScope
 import com.jet.admob.annotations.JetAdMobAlpha
 
-/** Hoist the state above the list so scrolling offscreen keeps the loaded ad. */
+/**
+ * Shows a compact ad in a feed.
+ * Hoist [state] above the list to keep
+ * the ad loaded while it is offscreen.
+ */
 @Composable
 fun CompactNativeAd(
     state: AdMobNativeAdState,
@@ -39,6 +50,10 @@ fun CompactNativeAd(
     ) { CompactNativeContent() }
 }
 
+/**
+ * Stacks the media, headline and action
+ * when they no longer fit side by side.
+ */
 @Composable
 fun NativeAdLayoutScope.CompactNativeContent() {
     val colors = MaterialTheme.colorScheme
@@ -85,6 +100,20 @@ fun NativeAdLayoutScope.CompactNativeContent() {
                     Media()
                     CallToAction(modifier = Modifier.fillMaxWidth())
                 }
+            }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun CompactNativeAdPreview() {
+    MaterialTheme(
+        colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
+    ) {
+        Surface(modifier = Modifier.width(width = 360.dp)) {
+            AdMobNativeLayoutPreview(modifier = Modifier.padding(all = 16.dp)) {
+                CompactNativeContent()
             }
         }
     }
