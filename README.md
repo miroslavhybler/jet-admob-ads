@@ -4,28 +4,29 @@ Use the Google Mobile Ads Next-Gen SDK in Jetpack Compose. Choose a built-in nat
 arrange the headline, media, icon and call to action in your own Compose layout.
 
 > [!WARNING]
-> The API is in alpha and can change. Before shipping an ad layout, test it on a device and
+> Some APIs are experimental and may change. Before shipping an ad layout, test it on a device and
 > review [Google’s native ad requirements](https://support.google.com/admob/answer/6329638?hl=en).
 
 ## Prerequisites
 
-Before using this library, you should have a basic understanding of how to work with Google AdMob in Android applications. Please review the official documentation:
+Use `minSdk` 24 or higher and `compileSdk` 37 or higher. Enable Jetpack Compose in your app
+and include Compose UI and Material 3. The library uses Compose as a compile-only dependency.
+
+If you're new to AdMob, start with Google's Android guides.
 
 - [GMA Next-Gen SDK for Android](https://developers.google.com/admob/android/next-gen/quick-start)
 - [Banner Ads](https://developers.google.com/admob/android/next-gen/banner)
 - [Native Ads](https://developers.google.com/admob/android/next-gen/native)
 
-This checkout uses `minSdk = 24` and requires `compileSdk = 37` or higher.
-Enable Compose in the consuming app. The library treats Compose as a compile-only dependency,
-so your app supplies Compose UI and Material 3.
-
 ## Installation
 
-1.  Add the JitPack repository to your `settings.gradle.kts` file:
+1.  Add JitPack alongside Google and Maven Central in `settings.gradle.kts`.
 
     ```kotlin
     dependencyResolutionManagement {
         repositories {
+            google()
+            mavenCentral()
             maven(url = "https://jitpack.io")
         }
     }
@@ -35,7 +36,7 @@ so your app supplies Compose UI and Material 3.
 
     ```kotlin
     dependencies {
-        implementation("com.github.miroslavhybler:jet-admob-ads:2.0.0-alpha02")
+        implementation("com.github.miroslavhybler:jet-admob-ads:2.0.0-beta01")
         implementation(platform("androidx.compose:compose-bom:2026.09.00"))
         implementation("androidx.compose.ui:ui")
         implementation("androidx.compose.material3:material3")
@@ -47,9 +48,7 @@ so your app supplies Compose UI and Material 3.
 ## Initialization
 
 Initialize the Next-Gen SDK once on a worker thread before creating any ad state.
-The [example app](example-app/src/main/kotlin/com/jet/admob/example/WithMobileAds.kt) waits until you open a demo
-that needs ads or explicitly request a test ad. It skips initialization in offline previews.
-The application ID is supplied programmatically instead of through the legacy manifest metadata:
+Pass your AdMob application ID to `InitializationConfig.Builder`. Offline previews skip this step.
 
 ```kotlin
 var adsReady by mutableStateOf(false)
@@ -120,74 +119,107 @@ AdMobNative(
 
 ### Custom native ad layouts
 
-The custom builder and preview APIs are available in this checkout and are absent from
-`2.0.0-alpha02`. To try them, use the local `jet-admob` module with
-`implementation(project(":jet-admob"))` as in the [example app](example-app/build.gradle.kts).
+Use `AdMobNativeLayout` to arrange ad assets with Compose. Each slot, such as `Headline()`
+or `Media()`, registers its view with the SDK. Call `Headline()` for the default style
+or pass a trailing lambda to render the headline with your own typography.
 
-Copy [MediaFirstNativeAd.kt](example-app/src/main/kotlin/com/jet/admob/example/recipes/MediaFirstNativeAd.kt)
-into your app and adjust the package and imports if needed. The layout lives in
-`MediaFirstNativeContent()`. Both the offline preview and the SDK-backed `MediaFirstNativeAd`
-use that same function. The preview needs neither an ad state nor SDK initialization.
+This example puts the icon beside a custom headline and the call to action below the media.
+Both the live ad and the Android Studio preview use the same `ArticleAdContent` layout.
 
 ```kotlin
 @file:OptIn(JetAdMobAlpha::class)
 
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absolutePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.jet.admob.AdMobAdsUtil
+import androidx.compose.ui.unit.dp
+import com.jet.admob.AdMobNativeLayout
 import com.jet.admob.AdMobNativeLayoutPreview
-import com.jet.admob.AdStatus
+import com.jet.admob.Body
+import com.jet.admob.CallToAction
+import com.jet.admob.Icon
+import com.jet.admob.NativeAdLayoutScope
 import com.jet.admob.NativeAdSample
 import com.jet.admob.annotations.JetAdMobAlpha
-import com.jet.admob.example.recipes.MediaFirstNativeAd
-import com.jet.admob.example.recipes.MediaFirstNativeContent
 import com.jet.admob.rememberAdMobNativeAdState
 
-@Preview
 @Composable
-private fun ArticleAdPreview() {
-    AdMobNativeLayoutPreview(sample = NativeAdSample.LongText) {
-        MediaFirstNativeContent()
+fun ArticleAd(adUnitId: String, modifier: Modifier = Modifier) {
+    val state = rememberAdMobNativeAdState(adUnitId = adUnitId)
+    AdMobNativeLayout(state = state, modifier = modifier) {
+        ArticleAdContent()
     }
 }
 
-// Call after SDK initialization. Use a demo unit during development.
 @Composable
-fun ArticleAd() {
-    val state = rememberAdMobNativeAdState(adUnitId = AdMobAdsUtil.TestIds.NATIVE)
-    when (state.adStatus) {
-        AdStatus.Loading -> LinearProgressIndicator()
-        AdStatus.Failed -> TextButton(onClick = { state.loadAd() }) { Text("Retry") }
-        else -> MediaFirstNativeAd(state)
+private fun NativeAdLayoutScope.ArticleAdContent() {
+    Column(
+        modifier = Modifier.padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // Leave the top-right corner clear for AdChoices.
+        AdAttribution(modifier = Modifier.absolutePadding(right = 28.dp))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon()
+            Headline { title ->
+                Text(text = title, style = MaterialTheme.typography.titleLarge)
+            }
+        }
+        Media()
+        Body()
+        CallToAction()
+    }
+}
+
+@Preview(widthDp = 360, showBackground = true)
+@Composable
+private fun ArticleAdPreview() {
+    AdMobNativeLayoutPreview(sample = NativeAdSample.LongText) {
+        ArticleAdContent()
     }
 }
 ```
 
-The [custom example](example-app/src/main/kotlin/com/jet/admob/example/screens/CustomNativeAdScreen.kt)
-shows how to switch layouts and handle layout errors. Its
-[request feedback](example-app/src/main/kotlin/com/jet/admob/example/screens/NativeAdsScreen.kt)
-uses `state.adError` to distinguish a connection failure from a no-fill response.
-Use your own ad unit ID in production.
+After [SDK initialization](#initialization), call `ArticleAd(adUnitId = com.jet.admob.AdMobAdsUtil.TestIds.NATIVE)`
+to load a test ad. Use your own native ad unit ID in production.
 
-When adapting a recipe, keep these details in mind.
+The preview uses sample assets and makes no ad request. Try `NativeAdSample.Minimal` to see
+how the layout handles missing assets, or set `showSlotNames = true` to identify each slot.
+`NativeAdSample.Video` shows a static poster. Check playback and AdChoices on a device with a test ad.
 
-- Use one `AdAttribution()` and include `Headline()`, `Icon()`, `Media()` and `CallToAction()`.
-  Text and icon slots skip unavailable assets. Pass a trailing lambda to customize a slot's content.
-- For custom requests, use `NativeAd.NativeAdType.NATIVE` and keep SDK image downloads enabled.
-  The builder needs a drawable to display a supplied icon.
-- The default media area fits the image and keeps at least 120 dp of height when space allows.
-  Leave at least 120 × 120 dp for video and keep the SDK's AdChoices corner clear.
-- Use `NativeAdActionButton` to style a call to action. Leave clicks to the
-  [Next-Gen SDK](https://developers.google.com/admob/android/next-gen/native/advanced).
-  Avoid click handlers on the ad, its children and overlays.
-- A failed request exposes `AdStatus.Failed`. A loaded ad with an invalid layout is hidden before
-  binding. Use `AdMobNativeLayout(state, onLayoutError = { ... }) { ... }` to handle the
-  diagnostic. Fixing the layout lets you reuse the loaded state.
-- The preview uses fictional assets. Verify playback, AdChoices and interaction handling on a
-  device with a test ad.
+**Layout requirements**
+
+- Include exactly one `AdAttribution()` and one slot each for `Headline()`, `Icon()` and
+  `CallToAction()`. These slots skip assets the ad doesn't supply.
+- Include `Media()` for video ads and give it at least 120 × 120 dp. Keep the top-right corner
+  clear for the default AdChoices overlay.
+- Let the [SDK handle clicks](https://developers.google.com/admob/android/next-gen/native/advanced).
+  Keep click and gesture handlers off the ad and its assets. Use `NativeAdActionButton` to
+  style the call to action without adding a click handler.
+- For custom requests, use `NativeAd.NativeAdType.NATIVE` and keep SDK image downloads enabled
+  so the icon slot receives a drawable.
+
+**Loading and errors**
+
+`rememberAdMobNativeAdState` starts the request automatically. If `state.adStatus` is
+`AdStatus.Failed`, inspect `state.adError` and call `state.loadAd()` to retry.
+If the ad loads but the layout is invalid, the library hides it. Pass `onLayoutError` to
+`AdMobNativeLayout` to see the reason. You can reuse the loaded ad after correcting the layout.
+
+For more layouts, see the [media-first](example-app/src/main/kotlin/com/jet/admob/example/recipes/MediaFirstNativeAd.kt),
+[compact](example-app/src/main/kotlin/com/jet/admob/example/recipes/CompactNativeAd.kt) and
+[editorial](example-app/src/main/kotlin/com/jet/admob/example/recipes/EditorialNativeAd.kt) examples.
 
 ### Ads in Lazy Lists
 
