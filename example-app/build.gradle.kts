@@ -64,4 +64,8 @@ dependencies {
     implementation( libs.navigation3.adaptive)
     implementation(libs.navigation3.ui)
     implementation(libs.navigation3.runtime)
+
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.junit)
 }
