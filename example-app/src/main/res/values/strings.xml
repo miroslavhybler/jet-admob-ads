@@ -1,3 +1,77 @@
 <resources>
     <string name="app_name">Jet AdMob Ads Example</string>
+    <string name="gallery_title">Ad formats</string>
+    <string name="gallery_intro">Try live AdMob test ads and copy the Kotlin code.</string>
+    <string name="brand" translatable="false">Jet AdMob</string>
+    <string name="fixed_title">Fixed banners</string>
+    <string name="fixed_summary">Six standard sizes</string>
+    <string name="adaptive_title">Adaptive banners</string>
+    <string name="adaptive_summary">Fit the screen width</string>
+    <string name="native_title">Native ads</string>
+    <string name="native_summary">Text, image or video</string>
+    <string name="fullscreen_title">Full-screen native</string>
+    <string name="fullscreen_summary">A dedicated ad page</string>
+    <string name="interstitial_title">Interstitial</string>
+    <string name="interstitial_summary">Between screens</string>
+    <string name="rewarded_title">Rewarded</string>
+    <string name="rewarded_summary">Watch to earn a point</string>
+    <string name="feed_title">Ads in a feed</string>
+    <string name="feed_summary">Scroll past banner and native placements</string>
+
+    <string name="back_to_gallery">Back to ad formats</string>
+    <string name="standard">Standard banner</string>
+    <string name="large">Large banner</string>
+    <string name="rectangle">Medium rectangle</string>
+    <string name="full_banner">Full banner</string>
+    <string name="leaderboard">Leaderboard</string>
+    <string name="skyscraper">Wide skyscraper</string>
+    <string name="anchored">Anchored</string>
+    <string name="portrait">Portrait anchored</string>
+    <string name="landscape">Landscape anchored</string>
+    <string name="inline_banner">Inline</string>
+    <string name="small">Small</string>
+    <string name="medium">Medium</string>
+    <string name="video">Video</string>
+
+    <string name="standard_tip">A slim banner leaves most of a phone screen available for content.</string>
+    <string name="large_tip">Twice the height of a standard banner, with the same width.</string>
+    <string name="rectangle_tip">Use a taller placement between sections of an article or feed.</string>
+    <string name="full_banner_tip">A wider strip for a landscape phone or tablet.</string>
+    <string name="leaderboard_tip">A wide banner for the top or bottom of a tablet layout.</string>
+    <string name="skyscraper_tip">A tall, narrow placement for a sidebar on a larger screen.</string>
+    <string name="anchored_tip">AdMob chooses a height for the current width and orientation. Rotate the device to see it resize.</string>
+    <string name="portrait_tip">Request the height AdMob recommends for portrait, even when the device is sideways.</string>
+    <string name="landscape_tip">Request the height AdMob recommends for landscape, even when the device is upright.</string>
+    <string name="inline_tip">In a scrolling feed, let the ad choose its height up to 128 dp.</string>
+    <string name="small_tip">A compact row puts the app icon and action beside the headline.</string>
+    <string name="medium_tip">A media panel sits above the headline and action. The button follows the app theme.</string>
+    <string name="video_tip">The medium layout uses the native video test unit. Video availability varies.</string>
+    <string name="interstitial_tip">Show an ad at a natural break, such as the end of a chapter. Close it to return here.</string>
+    <string name="rewarded_tip">Watch the test ad to earn one demo point. Leaving early may skip the reward.</string>
+    <string name="feed_tip">Scroll past each ad and back. The list keeps both ads loaded while their rows are off screen.</string>
+
+    <string name="code">Code</string>
+    <string name="copy_code">Copy code</string>
+    <string name="copied">Copied</string>
+    <string name="code_title">Kotlin · %1$s</string>
+    <string name="code_hint">Paste inside a composable annotated with \@OptIn(JetAdMobAlpha::class).</string>
+    <string name="dimensions">%1$d × %2$d dp</string>
+    <string name="fixed_size_note">The selected size sets the banner space. Google’s test artwork may show different dimensions.</string>
+    <string name="max_dimensions">%1$d dp wide · up to %2$d dp tall</string>
+    <string name="too_wide">This placement needs %1$d dp of width. You have %2$d dp. Rotate the device or try a wider window.</string>
+    <string name="too_short">The full-screen layout needs more height. Try portrait or a taller window.</string>
+    <string name="test_ad">Test ad</string>
+    <string name="loading">Loading test ad…</string>
+    <string name="network_error">AdMob could not connect. Check your internet connection.</string>
+    <string name="no_fill">AdMob has no test ad available for this placement right now.</string>
+    <string name="internal_error">AdMob returned an internal error (0). Try again in a moment.</string>
+    <string name="ad_failed">Test ad unavailable (error %1$d).</string>
+    <string name="retry">Try again</string>
+    <string name="show_interstitial">Show interstitial</string>
+    <string name="show_rewarded">Watch ad for 1 point</string>
+    <string name="dismissed">Ad closed. Loading the next one…</string>
+    <string name="showing">Showing test ad</string>
+    <string name="ready">Test ad ready</string>
+    <string name="next_ready">Ad closed. Next test ad ready.</string>
+    <string name="points">Demo points earned</string>
 </resources>

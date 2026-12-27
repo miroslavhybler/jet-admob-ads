@@ -5,90 +5,31 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.jet.admob.example.screens.AdsInContentExampleScreen
-import com.jet.admob.example.screens.AdaptiveBannersScreen
-import com.jet.admob.example.screens.BannersScreen
-import com.jet.admob.example.screens.HomeScreen
-import com.jet.admob.example.screens.InterstitialAdScreen
-import com.jet.admob.example.screens.NativeAdFullScreenScreen
-import com.jet.admob.example.screens.NativeAdsScreen
-import com.jet.admob.example.screens.RewardedScreen
+import com.jet.admob.example.screens.ExampleScreen
+import com.jet.admob.example.screens.GalleryScreen
 import kotlinx.serialization.Serializable
 
+@Serializable
+private data object Gallery : NavKey
 
-/**
- * @author Miroslav Hýbler <br>
- * created on 07.01.2026
- */
 @Composable
 fun MainNavDisplay() {
-    val backStack = rememberNavBackStack(Route.Home)
+    val backStack = rememberNavBackStack(Gallery)
+    val onBack: () -> Unit = {
+        if (backStack.size > 1) backStack.removeAt(index = backStack.lastIndex)
+    }
     NavDisplay(
         backStack = backStack,
-        entryProvider = entryProvider(
-            builder = {
-                entry<Route.Home> {
-                    HomeScreen(
-                        onNavigate = { route ->
-                            backStack += route
-                        }
-                    )
-                }
-
-                entry<Route.Banners> {
-                    BannersScreen()
-                }
-
-                entry<Route.AdaptiveBanners> {
-                    AdaptiveBannersScreen()
-                }
-
-                entry<Route.InterstitialAd> {
-                    InterstitialAdScreen()
-                }
-
-                entry<Route.NativeAds> {
-                    NativeAdsScreen()
-                }
-                entry<Route.NativeAdFullScreen> {
-                    NativeAdFullScreenScreen()
-                }
-                entry<Route.AdsInContent> {
-                    AdsInContentExampleScreen()
-                }
-                entry<Route.Rewarded> {
-                    RewardedScreen()
-                }
+        onBack = onBack,
+        entryProvider = entryProvider {
+            entry<Gallery> {
+                GalleryScreen(onNavigate = { format ->
+                    if (backStack.last() == Gallery) backStack.add(format)
+                })
             }
-        )
+            entry<Format> { format ->
+                ExampleScreen(format = format, onBack = onBack)
+            }
+        },
     )
-}
-
-
-@Serializable
-sealed class Route : NavKey {
-
-    @Serializable
-    object Home : Route()
-
-    @Serializable
-    object Banners : Route()
-
-    @Serializable
-    object AdaptiveBanners : Route()
-
-    @Serializable
-    object InterstitialAd : Route()
-
-    @Serializable
-    object NativeAds : Route()
-
-    @Serializable
-    object NativeAdFullScreen : Route()
-
-    @Serializable
-    object AdsInContent : Route()
-
-    @Serializable
-    object Rewarded : Route()
 }

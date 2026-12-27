@@ -1,0 +1,18 @@
+<resources>
+    <string name="read_time">%1$d min read</string>
+    <string-array name="stories">
+        <item>First light on the ridge</item>
+        <item>Footpaths through the pines</item>
+        <item>Where the desert blooms</item>
+        <item>Into the lavender hills</item>
+        <item>Sunset from the summit</item>
+        <item>Gold on the horizon</item>
+        <item>Across the lake by canoe</item>
+        <item>The coast beyond the pass</item>
+        <item>A night in the forest</item>
+        <item>Walking the canyon rim</item>
+        <item>A high valley in bloom</item>
+        <item>Last light at the lookout</item>
+        <item>The final mile home</item>
+    </string-array>
+</resources>
